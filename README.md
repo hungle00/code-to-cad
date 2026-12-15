@@ -1,20 +1,29 @@
 # Code-to-CAD
 
-Project học thiết kế CAD bằng code với Python và [build123d](https://build123d.readthedocs.io/).
-Hai script tạo ra các vật thể in 3D với kích thước và số ngăn có thể tùy chỉnh.
+A project for learning code-based CAD design with Python and
+[build123d](https://build123d.readthedocs.io/). Models are configured with JSON
+and can be exported as STL or STEP.
 
-## Nội dung
+## Project structure
 
-- `organizer.py`: hộp đựng đồ nhiều ngăn, có đáy, thành ngoài và bo góc đứng.
-- `planter.py`: khay trồng cây nhiều ngăn, có đáy và lỗ thoát nước.
-- `output/`: thư mục chứa file STL sau khi chạy script.
+```text
+config/       JSON parameters for each model
+generators/   build123d model generators
+geometry/     Shared geometry primitives and patterns
+output/       Generated model files
+main.py       Application entry point
+exporter.py   STL and STEP export
+```
 
-## Yêu cầu
+The project currently includes `organizer` and `planter` generators. Add a
+geometry helper when an operation is genuinely shared between models.
 
-- Python 3.10 trở lên
+## Requirements
+
+- Python 3.10 or later
 - build123d
 
-## Cài đặt
+## Installation
 
 ```bash
 python -m venv .venv
@@ -23,63 +32,36 @@ python -m pip install --upgrade pip
 python -m pip install build123d
 ```
 
-Trên Windows PowerShell:
+## Usage
 
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install build123d
-```
-
-## Chạy project
+Generate the default organizer as STL:
 
 ```bash
-python organizer.py
-python planter.py
+python main.py
 ```
 
-File kết quả mặc định:
+Choose a model and output format:
 
-- `output/organizer_150x90x45_4x2.stl`
-- `output/planter_120x80x35_3.stl`
-
-## Thay đổi kích thước
-
-Mở file tương ứng và chỉnh tham số trong hàm `main()`:
-
-```python
-params = OrganizerParams(
-    width=150.0,
-    depth=90.0,
-    height=45.0,
-    wall_thickness=2.0,
-    cols=4,
-    rows=2,
-    corner_radius=5.0,
-)
+```bash
+python main.py planter
+python main.py organizer --format step
+python main.py planter --format step
 ```
 
-Hoặc với khay trồng cây:
+Files are written to `output/` using short names, such as
+`output/organizer.stl` or `output/planter.step`.
 
-```python
-params = PlanterParams(
-    width=120.0,
-    depth=80.0,
-    height=35.0,
-    wall_thickness=2.0,
-    compartments=3,
-    drain_radius=2.5,
-    drain_holes_per_compartment=2,
-)
+## Configuration
+
+Edit the corresponding JSON file in `config/`, for example
+[config/organizer.json](config/organizer.json) or
+[config/planter.json](config/planter.json). You can also provide a custom config:
+
+```bash
+python main.py organizer --config path/to/custom.json
 ```
 
-Đơn vị kích thước trong toàn bộ project là milimet (mm).
-
-## Cấu trúc code
-
-Mỗi script đều được tổ chức theo cùng một quy ước:
-
-1. `...Params`: lưu các tham số thiết kế.
-2. `validate_params(...)`: kiểm tra tham số đầu vào.
-3. `build_...(...)`: tạo geometry bằng build123d.
-4. `main()`: tạo thư mục `output`, xuất STL và in kết quả.
+All dimensions are in millimeters. `geometry/patterns.py` contains divider
+placement logic shared by both generators, while `geometry/primitives.py`
+provides the shared open-box primitive. Simple operations use build123d
+directly instead of adding unnecessary wrappers.

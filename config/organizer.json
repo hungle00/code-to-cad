@@ -1,0 +1,10 @@
+{
+  "width": 150.0,
+  "depth": 90.0,
+  "height": 45.0,
+  "wall_thickness": 2.0,
+  "bottom_thickness": 2.0,
+  "cols": 4,
+  "rows": 2,
+  "corner_radius": 5.0
+}

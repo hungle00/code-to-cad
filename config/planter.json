@@ -1,0 +1,9 @@
+{
+  "width": 120.0,
+  "depth": 80.0,
+  "height": 35.0,
+  "wall_thickness": 2.0,
+  "compartments": 3,
+  "drain_radius": 2.5,
+  "drain_holes_per_compartment": 2
+}
